@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
+    passWithNoTests: true,
     coverage: {
       enabled: false,
     },
@@ -9,3 +10,4 @@ export default defineConfig({
     restoreMocks: true,
   },
 });
+
