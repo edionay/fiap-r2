@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+.env
+
+# TSOA generated
+src/adapters/inbound/http/generated/
+dist/openapi/

@@ -1,0 +1,19 @@
+{
+  "entryFile": "src/config/server.ts",
+  "noImplicitAdditionalProperties": "throw-on-extras",
+  "controllerPathGlobs": [
+    "src/adapters/inbound/http/controllers/**/*.controller.ts"
+  ],
+  "spec": {
+    "outputDirectory": "dist/openapi",
+    "specVersion": 3,
+    "name": "API de Revenda de Veículos",
+    "version": "0.1.0",
+    "description": "API para plataforma de revenda de veículos automotores."
+  },
+  "routes": {
+    "routesDir": "src/adapters/inbound/http/generated",
+    "middleware": "express",
+    "iocModule": "src/config/fabrica-de-controllers"
+  }
+}
