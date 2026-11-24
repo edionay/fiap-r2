@@ -2,6 +2,7 @@ import express, { type Express } from 'express';
 import type { CadastrarVeiculo } from '../../../application/veiculos/cadastrar-veiculo';
 import type { EditarVeiculo } from '../../../application/veiculos/editar-veiculo';
 import type { ListarVeiculos } from '../../../application/veiculos/listar-veiculos';
+import type { ObterEstadoDeProntidao } from '../../../application/saude/obter-estado-de-prontidao';
 import type { ProcessarWebhookPagamento } from '../../../application/pagamentos/processar-webhook-pagamento';
 import type { RegistrarVenda } from '../../../application/vendas/registrar-venda';
 import {
@@ -18,6 +19,7 @@ export interface DependenciasAplicacao {
   cadastrarVeiculo?: CadastrarVeiculo;
   editarVeiculo?: EditarVeiculo;
   listarVeiculos?: ListarVeiculos;
+  obterEstadoDeProntidao?: ObterEstadoDeProntidao;
   processarWebhookPagamento?: ProcessarWebhookPagamento;
   registrarVenda?: RegistrarVenda;
 }
