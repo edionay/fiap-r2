@@ -8,6 +8,7 @@ import type { DependenciasAplicacao } from '../adapters/inbound/http/app';
 import { ConsultasVeiculosController } from '../adapters/inbound/http/controllers/consultas-veiculos.controller';
 import { EdicaoVeiculosController } from '../adapters/inbound/http/controllers/edicao-veiculos.controller';
 import { PagamentosController } from '../adapters/inbound/http/controllers/pagamentos.controller';
+import { ProntidaoController } from '../adapters/inbound/http/controllers/prontidao.controller';
 import { VeiculosController } from '../adapters/inbound/http/controllers/veiculos.controller';
 import { VendasController } from '../adapters/inbound/http/controllers/vendas.controller';
 
@@ -83,6 +84,18 @@ export const iocContainer: IocContainerFactory<Request> = (requisicao) => {
 
         return new PagamentosController(
           dependencias.processarWebhookPagamento,
+        ) as unknown as T;
+      }
+
+      if (identificador === (ProntidaoController as ServiceIdentifier<T>)) {
+        if (dependencias?.obterEstadoDeProntidao === undefined) {
+          throw new Error(
+            'A dependencia de verificacao de prontidao nao foi configurada.',
+          );
+        }
+
+        return new ProntidaoController(
+          dependencias.obterEstadoDeProntidao,
         ) as unknown as T;
       }
 
