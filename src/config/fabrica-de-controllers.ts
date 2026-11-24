@@ -8,6 +8,8 @@ import type { DependenciasAplicacao } from '../adapters/inbound/http/app';
 import { ConsultasVeiculosController } from '../adapters/inbound/http/controllers/consultas-veiculos.controller';
 import { EdicaoVeiculosController } from '../adapters/inbound/http/controllers/edicao-veiculos.controller';
 import { VeiculosController } from '../adapters/inbound/http/controllers/veiculos.controller';
+import { VendasController } from '../adapters/inbound/http/controllers/vendas.controller';
+
 
 type ConstrutorSemArgumentos<T> = new () => T;
 
@@ -58,6 +60,19 @@ export const iocContainer: IocContainerFactory<Request> = (requisicao) => {
           dependencias.editarVeiculo,
         ) as unknown as T;
       }
+
+      if (identificador === (VendasController as ServiceIdentifier<T>)) {
+        if (dependencias?.registrarVenda === undefined) {
+          throw new Error(
+            'A dependencia de registro de venda nao foi configurada.',
+          );
+        }
+
+        return new VendasController(
+          dependencias.registrarVenda,
+        ) as unknown as T;
+      }
+
 
       if (typeof identificador !== 'function') {
         throw new Error('O controller solicitado nao pode ser instanciado.');
