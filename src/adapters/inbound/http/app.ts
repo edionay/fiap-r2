@@ -1,0 +1,42 @@
+import express, { type Express } from 'express';
+import type { CadastrarVeiculo } from '../../../application/veiculos/cadastrar-veiculo';
+import type { EditarVeiculo } from '../../../application/veiculos/editar-veiculo';
+import type { ListarVeiculos } from '../../../application/veiculos/listar-veiculos';
+import {
+  registrarDocumentacaoApi,
+  type EspecificacaoOpenApi,
+} from './documentacao-api';
+import { RegisterRoutes } from './generated/routes';
+import {
+  tratadorDeErros,
+  tratadorDeRotaNaoEncontrada,
+} from './middlewares/tratador-de-erros';
+
+export interface DependenciasAplicacao {
+  cadastrarVeiculo?: CadastrarVeiculo;
+  editarVeiculo?: EditarVeiculo;
+  listarVeiculos?: ListarVeiculos;
+}
+
+export function criarAplicacao(
+  dependencias: DependenciasAplicacao = {},
+  especificacaoOpenApi?: EspecificacaoOpenApi,
+): Express {
+  const aplicacao = express();
+
+  aplicacao.locals.dependencias = dependencias;
+
+  aplicacao.disable('x-powered-by');
+  aplicacao.use(express.json({ limit: '1mb' }));
+
+  if (especificacaoOpenApi !== undefined) {
+    registrarDocumentacaoApi(aplicacao, especificacaoOpenApi);
+  }
+
+  RegisterRoutes(aplicacao);
+
+  aplicacao.use(tratadorDeRotaNaoEncontrada);
+  aplicacao.use(tratadorDeErros);
+
+  return aplicacao;
+}
