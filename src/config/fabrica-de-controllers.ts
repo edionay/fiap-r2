@@ -7,6 +7,7 @@ import type { Request } from 'express';
 import type { DependenciasAplicacao } from '../adapters/inbound/http/app';
 import { ConsultasVeiculosController } from '../adapters/inbound/http/controllers/consultas-veiculos.controller';
 import { EdicaoVeiculosController } from '../adapters/inbound/http/controllers/edicao-veiculos.controller';
+import { PagamentosController } from '../adapters/inbound/http/controllers/pagamentos.controller';
 import { VeiculosController } from '../adapters/inbound/http/controllers/veiculos.controller';
 import { VendasController } from '../adapters/inbound/http/controllers/vendas.controller';
 
@@ -70,6 +71,18 @@ export const iocContainer: IocContainerFactory<Request> = (requisicao) => {
 
         return new VendasController(
           dependencias.registrarVenda,
+        ) as unknown as T;
+      }
+
+      if (identificador === (PagamentosController as ServiceIdentifier<T>)) {
+        if (dependencias?.processarWebhookPagamento === undefined) {
+          throw new Error(
+            'A dependencia de processamento de webhook de pagamento nao foi configurada.',
+          );
+        }
+
+        return new PagamentosController(
+          dependencias.processarWebhookPagamento,
         ) as unknown as T;
       }
 

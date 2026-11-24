@@ -2,6 +2,7 @@ import express, { type Express } from 'express';
 import type { CadastrarVeiculo } from '../../../application/veiculos/cadastrar-veiculo';
 import type { EditarVeiculo } from '../../../application/veiculos/editar-veiculo';
 import type { ListarVeiculos } from '../../../application/veiculos/listar-veiculos';
+import type { ProcessarWebhookPagamento } from '../../../application/pagamentos/processar-webhook-pagamento';
 import type { RegistrarVenda } from '../../../application/vendas/registrar-venda';
 import {
   registrarDocumentacaoApi,
@@ -17,6 +18,7 @@ export interface DependenciasAplicacao {
   cadastrarVeiculo?: CadastrarVeiculo;
   editarVeiculo?: EditarVeiculo;
   listarVeiculos?: ListarVeiculos;
+  processarWebhookPagamento?: ProcessarWebhookPagamento;
   registrarVenda?: RegistrarVenda;
 }
 
