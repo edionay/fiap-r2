@@ -2,6 +2,7 @@ import express, { type Express } from 'express';
 import type { CadastrarVeiculo } from '../../../application/veiculos/cadastrar-veiculo';
 import type { EditarVeiculo } from '../../../application/veiculos/editar-veiculo';
 import type { ListarVeiculos } from '../../../application/veiculos/listar-veiculos';
+import type { RegistrarVenda } from '../../../application/vendas/registrar-venda';
 import {
   registrarDocumentacaoApi,
   type EspecificacaoOpenApi,
@@ -16,7 +17,9 @@ export interface DependenciasAplicacao {
   cadastrarVeiculo?: CadastrarVeiculo;
   editarVeiculo?: EditarVeiculo;
   listarVeiculos?: ListarVeiculos;
+  registrarVenda?: RegistrarVenda;
 }
+
 
 export function criarAplicacao(
   dependencias: DependenciasAplicacao = {},
