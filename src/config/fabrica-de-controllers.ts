@@ -1,13 +1,66 @@
-import type { IocContainer, IocContainerFactory, ServiceIdentifier } from '@tsoa/runtime';
+import type {
+  IocContainer,
+  IocContainerFactory,
+  ServiceIdentifier,
+} from '@tsoa/runtime';
 import type { Request } from 'express';
+import type { DependenciasAplicacao } from '../adapters/inbound/http/app';
+import { ConsultasVeiculosController } from '../adapters/inbound/http/controllers/consultas-veiculos.controller';
+import { EdicaoVeiculosController } from '../adapters/inbound/http/controllers/edicao-veiculos.controller';
+import { VeiculosController } from '../adapters/inbound/http/controllers/veiculos.controller';
 
 type ConstrutorSemArgumentos<T> = new () => T;
 
-export const iocContainer: IocContainerFactory<Request> = () => {
+export const iocContainer: IocContainerFactory<Request> = (requisicao) => {
   const fabrica: IocContainer = {
     get<T>(identificador: ServiceIdentifier<T>): T {
+      const dependencias = requisicao.app.locals
+        .dependencias as DependenciasAplicacao | undefined;
+
+      if (identificador === (VeiculosController as ServiceIdentifier<T>)) {
+        if (dependencias?.cadastrarVeiculo === undefined) {
+          throw new Error(
+            'A dependencia de cadastro de veiculo nao foi configurada.',
+          );
+        }
+
+        return new VeiculosController(
+          dependencias.cadastrarVeiculo,
+        ) as unknown as T;
+      }
+
+      if (
+        identificador ===
+        (ConsultasVeiculosController as ServiceIdentifier<T>)
+      ) {
+        if (dependencias?.listarVeiculos === undefined) {
+          throw new Error(
+            'A dependencia de consulta de veiculos nao foi configurada.',
+          );
+        }
+
+        return new ConsultasVeiculosController(
+          dependencias.listarVeiculos,
+        ) as unknown as T;
+      }
+
+      if (
+        identificador ===
+        (EdicaoVeiculosController as ServiceIdentifier<T>)
+      ) {
+        if (dependencias?.editarVeiculo === undefined) {
+          throw new Error(
+            'A dependencia de edicao de veiculo nao foi configurada.',
+          );
+        }
+
+        return new EdicaoVeiculosController(
+          dependencias.editarVeiculo,
+        ) as unknown as T;
+      }
+
       if (typeof identificador !== 'function') {
-        throw new Error('O controller solicitado não pode ser instanciado.');
+        throw new Error('O controller solicitado nao pode ser instanciado.');
       }
 
       const ConstrutorController = identificador as ConstrutorSemArgumentos<T>;
