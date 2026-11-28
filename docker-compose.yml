@@ -9,6 +9,28 @@ services:
       MONGO_INITDB_DATABASE: revenda-veiculos
     volumes:
       - dados-mongodb:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: api-revenda-veiculos
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongodb:27017/revenda-veiculos
+    depends_on:
+      mongodb:
+        condition: service_healthy
 
 volumes:
   dados-mongodb:
