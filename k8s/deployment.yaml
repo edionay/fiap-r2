@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-revenda-veiculos
+  labels:
+    app: api-revenda-veiculos
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api-revenda-veiculos
+  template:
+    metadata:
+      labels:
+        app: api-revenda-veiculos
+    spec:
+      containers:
+        - name: api-revenda-veiculos
+          image: api-revenda-veiculos:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: api-revenda-veiculos-config
+            - secretRef:
+                name: api-revenda-veiculos-secret
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
