@@ -55,4 +55,17 @@ describe('ListarVeiculos (Use Case)', () => {
     expect(resultado[0]?.marca).toBe('Fiat');
     expect(resultado[1]?.marca).toBe('Honda');
   });
+
+  it('deve listar todos os veiculos quando situacao nao for informada', async () => {
+    const consultaVeiculos: ConsultaVeiculos = {
+      listarPorSituacao: vi.fn().mockResolvedValue([]),
+    };
+
+    const useCase = new ListarVeiculos(consultaVeiculos);
+
+    const resultado = await useCase.executar();
+
+    expect(consultaVeiculos.listarPorSituacao).toHaveBeenCalledWith(undefined);
+    expect(resultado).toEqual([]);
+  });
 });

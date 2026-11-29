@@ -32,7 +32,7 @@ export class ListarVeiculos {
   public constructor(private readonly consultaVeiculos: ConsultaVeiculos) {}
 
   public async executar(
-    situacao: SituacaoVeiculo,
+    situacao?: SituacaoVeiculo,
   ): Promise<VeiculoListado[]> {
     const veiculos = await this.consultaVeiculos.listarPorSituacao(situacao);
 

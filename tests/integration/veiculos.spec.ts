@@ -133,4 +133,35 @@ describe('Integracao: Dominio de Veiculos', () => {
     expect(resposta.status).toBe(200);
     expect(resposta.body).toEqual([]);
   });
+
+  it('deve listar todos os veiculos de diferentes situacoes quando situacao nao for informada', async () => {
+    const disponivel = await request(contexto.aplicacao).post('/veiculos').send({
+      marca: 'Fiat',
+      modelo: 'Mobi',
+      anoFabricacao: 2022,
+      cor: 'Branco',
+      precoAnunciado: '55000.00',
+    });
+
+    const reservado = await request(contexto.aplicacao).post('/veiculos').send({
+      marca: 'Toyota',
+      modelo: 'Corolla',
+      anoFabricacao: 2024,
+      cor: 'Preto',
+      precoAnunciado: '130000.00',
+    });
+
+    await request(contexto.aplicacao)
+      .post(`/veiculos/${reservado.body.id as string}/reservas`)
+      .send({ cpfComprador: '52998224725' });
+
+    const resposta = await request(contexto.aplicacao).get('/veiculos');
+
+    expect(resposta.status).toBe(200);
+    expect(resposta.body).toHaveLength(2);
+    expect(resposta.body[0].id).toBe(disponivel.body.id);
+    expect(resposta.body[0].situacao).toBe('DISPONIVEL');
+    expect(resposta.body[1].id).toBe(reservado.body.id);
+    expect(resposta.body[1].situacao).toBe('RESERVADO');
+  });
 });

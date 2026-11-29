@@ -80,10 +80,11 @@ export class RepositorioVeiculosMongo
   }
 
   public async listarPorSituacao(
-    situacao: SituacaoVeiculo,
+    situacao?: SituacaoVeiculo,
   ): Promise<Veiculo[]> {
+    const filtro = situacao !== undefined ? { situacao } : {};
     const documentos = await this.model
-      .find({ situacao })
+      .find(filtro)
       .sort({ precoAnunciadoCentavos: 1, _id: 1 })
       .exec();
 

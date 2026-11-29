@@ -52,7 +52,7 @@ export class ConsultasVeiculosController extends Controller {
   @SuccessResponse(200, 'Veiculos listados com sucesso')
   @Response<RespostaDeErro>(400, 'Requisicao invalida')
   public async listar(
-    @Query() situacao: SituacaoVeiculo,
+    @Query() situacao?: SituacaoVeiculo,
   ): Promise<RespostaVeiculoListado[]> {
     const veiculos = await this.listarVeiculos.executar(situacao);
 
