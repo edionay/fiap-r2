@@ -1,0 +1,162 @@
+# Plataforma de Revenda de Veículos
+
+API REST para gerenciamento de estoque, vendas e confirmação de pagamentos de uma plataforma de revenda de veículos.
+
+Projeto desenvolvido para o **Tech Challenge (Fase 2)** da pós-graduação em **Software Architecture (SOAT)** da **FIAP**.
+
+---
+
+## Funcionalidades
+
+- Cadastro e edição de veículos (`marca`, `modelo`, `anoFabricacao`, `cor`, `precoAnunciado`).
+- Listagem de veículos por situação (`DISPONIVEL`, `RESERVADO`, `VENDIDO`), ordenados por preço crescente.
+- Registro de venda associando CPF do comprador e data da transação.
+- Recebimento de webhook de pagamento (`efetuado` ou `cancelado`) com atualização automática da situação do pagamento e do veículo.
+- Documentação OpenAPI 3 e interface Swagger UI geradas a partir dos controllers via TSOA.
+- Endpoints de verificação de saúde (`GET /health`) e prontidão (`GET /ready`) para uso em orquestradores.
+
+## Tecnologias
+
+- **Runtime e Linguagem:** Node.js 22, TypeScript (modo `strict`)
+- **HTTP e Documentação:** Express 5, TSOA 6, Swagger UI
+- **Banco de Dados:** MongoDB 7, Mongoose 8
+- **Testes:** Vitest, Supertest, `mongodb-memory-server`
+- **Infraestrutura:** Docker, Docker Compose, Kubernetes
+
+---
+
+## Arquitetura
+
+O projeto segue os princípios da **Clean Architecture**, separando regras de negócio de detalhes de infraestrutura (HTTP, banco de dados e frameworks). As dependências apontam sempre para o centro: a camada de domínio não conhece banco de dados, Express ou TSOA.
+
+```mermaid
+flowchart TB
+    subgraph Config ["src/config (Composition Root)"]
+        Server["server.ts / composicao-dependencias.ts / fabrica-de-controllers.ts"]
+    end
+
+    subgraph Adapters ["src/adapters"]
+        direction LR
+        Inbound["inbound/http<br/>Controllers TSOA, Express, Tratador de Erros"]
+        Outbound["outbound/mongo<br/>Repositórios Mongoose, Relógio, UUID, Saúde"]
+    end
+
+    subgraph Application ["src/application"]
+        UseCases["Casos de Uso<br/>CadastrarVeiculo, EditarVeiculo, ListarVeiculos,<br/>RegistrarVenda, ProcessarWebhookPagamento, Saúde"]
+        Ports["Ports (Interfaces)"]
+    end
+
+    subgraph Domain ["src/domain"]
+        Entities["Entidades e Value Objects<br/>Veiculo, Venda, Pagamento, Cpf, Preco,<br/>AnoFabricacao, IdentificadorVeiculo, CodigoPagamento"]
+    end
+
+    Server --> Inbound
+    Server --> Outbound
+    Server --> UseCases
+    Inbound --> UseCases
+    Outbound -. implementa .-> Ports
+    UseCases --> Ports
+    UseCases --> Entities
+```
+
+### Organização das camadas
+
+- **`src/domain`**: Entidades, Value Objects e regras de validação do negócio (CPF, formato de preço em centavos, range de ano de fabricação, transições de estado). Sem dependências externas.
+- **`src/application`**: Casos de uso e interfaces (`ports`) que definem os contratos de persistência, relógio e geração de identificadores.
+- **`src/adapters`**:
+  - `inbound/http`: Controllers anotados com TSOA, middlewares de tratamento de erros e conversão monetária HTTP.
+  - `outbound`: Implementações concretas dos repositórios em MongoDB/Mongoose, relógio do sistema e gerador de UUID.
+- **`src/config`**: Leitura de variáveis de ambiente, fábrica IoC para o TSOA, composição de dependências e ciclo de vida do servidor HTTP (com *graceful shutdown*).
+
+---
+
+## Endpoints
+
+| Método | Rota | Descrição |
+| :--- | :--- | :--- |
+| `POST` | `/veiculos` | Cadastra um novo veículo |
+| `PATCH` | `/veiculos/{veiculoId}` | Edita dados de um veículo existente |
+| `GET` | `/veiculos?situacao=DISPONIVEL` | Lista veículos filtrados por situação, ordenados pelo menor preço |
+| `POST` | `/veiculos/{veiculoId}/vendas` | Registra a venda de um veículo |
+| `POST` | `/pagamentos/webhook` | Processa notificação de pagamento (`efetuado` ou `cancelado`) |
+| `GET` | `/health` | Verifica se o processo HTTP está ativo (*liveness*) |
+| `GET` | `/ready` | Verifica se a API e a conexão com o MongoDB estão operacionais (*readiness*) |
+| `GET` | `/docs` | Interface Swagger UI |
+| `GET` | `/openapi.json` | Especificação OpenAPI 3 em JSON |
+
+---
+
+## Como Executar
+
+### 1. Usando Docker Compose
+
+Sobe a API e o banco MongoDB juntos na mesma rede:
+
+```bash
+docker compose up --build
+```
+
+A API estará acessível em `http://localhost:3000` e o Swagger em `http://localhost:3000/docs`.
+
+### 2. Localmente em desenvolvimento
+
+Pré-requisitos: Node.js 22+ e uma instância do MongoDB em execução.
+
+```bash
+cp .env.example .env
+npm install
+npm run dev
+```
+
+Variáveis disponíveis no `.env`:
+
+- `PORT`: porta do servidor HTTP (padrão: `3000`)
+- `MONGODB_URI`: string de conexão do MongoDB (padrão: `mongodb://localhost:27017/revenda-veiculos`)
+
+---
+
+## Testes
+
+Os testes estão divididos entre unitários (isolados com mocks) e integração (subindo a aplicação Express real via Supertest contra uma instância do `mongodb-memory-server`):
+
+```bash
+# Apenas testes unitários (109 testes)
+npm run test:unit
+
+# Apenas testes de integração (25 testes)
+npm run test:integration
+
+# Toda a suíte
+npm test
+```
+
+Para checagem de tipos e geração de rotas/spec TSOA:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+---
+
+## Deploy no Kubernetes
+
+Os manifestos ficam no diretório `k8s/` e incluem `ConfigMap`, `Secret`, `Deployment` e `Service` da API (com *liveness* em `/health` e *readiness* em `/ready`), além de um `Deployment` e `Service` para o MongoDB.
+
+1. Gere a imagem Docker localmente:
+
+```bash
+docker build -t api-revenda-veiculos:latest .
+```
+
+2. Aplique os manifestos no cluster:
+
+```bash
+kubectl apply -f k8s/
+```
+
+3. Acompanhe os pods até ficarem prontos:
+
+```bash
+kubectl get pods -w
+```
