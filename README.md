@@ -105,6 +105,12 @@ docker compose up
 
 A API estará acessível em `http://localhost:3000` e o Swagger em `http://localhost:3000/docs`.
 
+Para parar e remover os containers (liberando a porta `3000` antes de subir no Kubernetes):
+
+```bash
+docker compose down
+```
+
 ### 2. Localmente em desenvolvimento
 
 Pré-requisitos: Node.js 22+ e uma instância do MongoDB em execução.
