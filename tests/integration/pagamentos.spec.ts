@@ -118,4 +118,43 @@ describe('Integracao: Dominio de Pagamentos', () => {
     expect(disponiveis.body[0].id).toBe(veiculoId);
     expect(disponiveis.body[0].situacao).toBe(SituacaoVeiculo.DISPONIVEL);
   });
+
+  it('deve listar pagamentos sem filtros e filtrar por veiculoId e situacao', async () => {
+    const veiculoId1 = await prepararVeiculoReservadoComPagamento(
+      'PAY-LIST-001',
+      '100000.00',
+      10000000,
+    );
+    const veiculoId2 = await prepararVeiculoReservadoComPagamento(
+      'PAY-LIST-002',
+      '80000.00',
+      8000000,
+    );
+
+    await request(contexto.aplicacao).post('/pagamentos/webhook').send({
+      codigoPagamento: 'PAY-LIST-001',
+      status: 'efetuado',
+    });
+
+    const todos = await request(contexto.aplicacao).get('/pagamentos');
+    expect(todos.status).toBe(200);
+    expect(todos.body).toHaveLength(2);
+
+    const pendentes = await request(contexto.aplicacao)
+      .get('/pagamentos')
+      .query({ situacao: SituacaoPagamento.PENDENTE });
+    expect(pendentes.status).toBe(200);
+    expect(pendentes.body).toHaveLength(1);
+    expect(pendentes.body[0].codigoPagamento).toBe('PAY-LIST-002');
+    expect(pendentes.body[0].veiculoId).toBe(veiculoId2);
+    expect(pendentes.body[0].valor).toBe('80000.00');
+
+    const porVeiculo = await request(contexto.aplicacao)
+      .get('/pagamentos')
+      .query({ veiculoId: veiculoId1 });
+    expect(porVeiculo.status).toBe(200);
+    expect(porVeiculo.body).toHaveLength(1);
+    expect(porVeiculo.body[0].codigoPagamento).toBe('PAY-LIST-001');
+    expect(porVeiculo.body[0].situacao).toBe(SituacaoPagamento.EFETUADO);
+  });
 });

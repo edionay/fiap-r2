@@ -78,6 +78,7 @@ flowchart TB
 | `PATCH` | `/veiculos/{veiculoId}` | Edita dados de um veículo existente |
 | `GET` | `/veiculos` | Lista veículos ordenados pelo menor preço (filtro opcional `?situacao=DISPONIVEL\|RESERVADO\|VENDIDO`) |
 | `POST` | `/veiculos/{veiculoId}/reservas` | Reserva um veículo e gera o código de pagamento (passo inicial da venda) |
+| `GET` | `/pagamentos` | Lista pagamentos (filtros opcionais `?veiculoId=` e `?situacao=PENDENTE\|EFETUADO\|CANCELADO`) |
 | `POST` | `/pagamentos/webhook` | Processa notificação de pagamento (`efetuado` ou `cancelado`) |
 | `GET` | `/health` | Verifica se o processo HTTP está ativo (*liveness*) |
 | `GET` | `/ready` | Verifica se a API e a conexão com o MongoDB estão operacionais (*readiness*) |

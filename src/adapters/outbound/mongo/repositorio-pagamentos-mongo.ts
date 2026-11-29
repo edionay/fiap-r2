@@ -1,4 +1,8 @@
 import type { Model } from 'mongoose';
+import type {
+  ConsultaPagamentos,
+  FiltroPagamentos,
+} from '../../../application/ports/consulta-pagamentos';
 import type { RepositorioPagamentos } from '../../../application/ports/repositorio-pagamentos';
 import { CodigoPagamento } from '../../../domain/codigo-pagamento';
 import { IdentificadorVeiculo } from '../../../domain/identificador-veiculo';
@@ -29,7 +33,9 @@ export function reconstruirPagamentoDeDocumento(
   });
 }
 
-export class RepositorioPagamentosMongo implements RepositorioPagamentos {
+export class RepositorioPagamentosMongo
+  implements RepositorioPagamentos, ConsultaPagamentos
+{
   public constructor(
     private readonly pagamentoModel: Model<DocumentoPagamento> = PagamentoModel,
     private readonly veiculoModel: Model<DocumentoVeiculo> = VeiculoModel,
@@ -86,5 +92,24 @@ export class RepositorioPagamentosMongo implements RepositorioPagamentos {
         { new: true },
       )
       .exec();
+  }
+
+  public async listar(filtro: FiltroPagamentos): Promise<Pagamento[]> {
+    const query: Record<string, unknown> = {};
+
+    if (filtro.veiculoId !== undefined) {
+      query.veiculoId = filtro.veiculoId.valor;
+    }
+
+    if (filtro.situacao !== undefined) {
+      query.situacao = filtro.situacao;
+    }
+
+    const documentos = await this.pagamentoModel
+      .find(query)
+      .sort({ criadoEm: -1, _id: 1 })
+      .exec();
+
+    return documentos.map(reconstruirPagamentoDeDocumento);
   }
 }

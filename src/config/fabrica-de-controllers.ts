@@ -76,14 +76,18 @@ export const iocContainer: IocContainerFactory<Request> = (requisicao) => {
       }
 
       if (identificador === (PagamentosController as ServiceIdentifier<T>)) {
-        if (dependencias?.processarWebhookPagamento === undefined) {
+        if (
+          dependencias?.processarWebhookPagamento === undefined ||
+          dependencias?.listarPagamentos === undefined
+        ) {
           throw new Error(
-            'A dependencia de processamento de webhook de pagamento nao foi configurada.',
+            'As dependencias de pagamentos nao foram configuradas.',
           );
         }
 
         return new PagamentosController(
           dependencias.processarWebhookPagamento,
+          dependencias.listarPagamentos,
         ) as unknown as T;
       }
 

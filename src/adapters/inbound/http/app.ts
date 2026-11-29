@@ -3,6 +3,7 @@ import type { CadastrarVeiculo } from '../../../application/veiculos/cadastrar-v
 import type { EditarVeiculo } from '../../../application/veiculos/editar-veiculo';
 import type { ListarVeiculos } from '../../../application/veiculos/listar-veiculos';
 import type { ObterEstadoDeProntidao } from '../../../application/saude/obter-estado-de-prontidao';
+import type { ListarPagamentos } from '../../../application/pagamentos/listar-pagamentos';
 import type { ProcessarWebhookPagamento } from '../../../application/pagamentos/processar-webhook-pagamento';
 import type { RegistrarVenda } from '../../../application/vendas/registrar-venda';
 import {
@@ -18,6 +19,7 @@ import {
 export interface DependenciasAplicacao {
   cadastrarVeiculo?: CadastrarVeiculo;
   editarVeiculo?: EditarVeiculo;
+  listarPagamentos?: ListarPagamentos;
   listarVeiculos?: ListarVeiculos;
   obterEstadoDeProntidao?: ObterEstadoDeProntidao;
   processarWebhookPagamento?: ProcessarWebhookPagamento;

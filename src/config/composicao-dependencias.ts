@@ -5,6 +5,7 @@ import { RepositorioVeiculosMongo } from '../adapters/outbound/mongo/repositorio
 import { RepositorioVendasMongo } from '../adapters/outbound/mongo/repositorio-vendas-mongo';
 import { VerificadorSaudeMongo } from '../adapters/outbound/mongo/verificador-saude-mongo';
 import { RelogioSistema } from '../adapters/outbound/relogio-sistema';
+import { ListarPagamentos } from '../application/pagamentos/listar-pagamentos';
 import { ProcessarWebhookPagamento } from '../application/pagamentos/processar-webhook-pagamento';
 import { ObterEstadoDeProntidao } from '../application/saude/obter-estado-de-prontidao';
 import { CadastrarVeiculo } from '../application/veiculos/cadastrar-veiculo';
@@ -40,6 +41,7 @@ export function criarDependenciasProducao(): Required<DependenciasAplicacao> {
     repositorioVeiculos,
     relogio,
   );
+  const listarPagamentos = new ListarPagamentos(repositorioPagamentos);
   const obterEstadoDeProntidao = new ObterEstadoDeProntidao(
     verificadorSaudeMongo,
   );
@@ -47,6 +49,7 @@ export function criarDependenciasProducao(): Required<DependenciasAplicacao> {
   return {
     cadastrarVeiculo,
     editarVeiculo,
+    listarPagamentos,
     listarVeiculos,
     obterEstadoDeProntidao,
     processarWebhookPagamento,
