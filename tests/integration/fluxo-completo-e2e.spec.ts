@@ -63,7 +63,7 @@ describe('Integracao E2E: Fluxo Completo via API HTTP', () => {
     ]);
 
     const venda = await request(contexto.aplicacao)
-      .post(`/veiculos/${id1}/vendas`)
+      .post(`/veiculos/${id1}/reservas`)
       .send({
         cpfComprador: '52998224725',
         vendidoEm: '2026-03-01T12:00:00.000Z',
@@ -110,7 +110,7 @@ describe('Integracao E2E: Fluxo Completo via API HTTP', () => {
     const veiculoId = cadastro.body.id as string;
 
     const venda = await request(contexto.aplicacao)
-      .post(`/veiculos/${veiculoId}/vendas`)
+      .post(`/veiculos/${veiculoId}/reservas`)
       .send({ cpfComprador: '52998224725' });
     expect(venda.status).toBe(201);
     const codigoPagamento = venda.body.codigoPagamento as string;

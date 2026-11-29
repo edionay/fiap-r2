@@ -41,7 +41,7 @@ describe('Integracao: Dominio de Vendas', () => {
     const dataVenda = '2026-02-10T14:30:00.000Z';
 
     const resposta = await request(contexto.aplicacao)
-      .post(`/veiculos/${veiculoId}/vendas`)
+      .post(`/veiculos/${veiculoId}/reservas`)
       .send({
         cpfComprador: '529.982.247-25',
         vendidoEm: dataVenda,
@@ -64,7 +64,7 @@ describe('Integracao: Dominio de Vendas', () => {
     const veiculoId = await cadastrarVeiculoDisponivel();
 
     await request(contexto.aplicacao)
-      .post(`/veiculos/${veiculoId}/vendas`)
+      .post(`/veiculos/${veiculoId}/reservas`)
       .send({
         cpfComprador: '52998224725',
         vendidoEm: '2026-02-10T14:30:00.000Z',
@@ -91,7 +91,7 @@ describe('Integracao: Dominio de Vendas', () => {
     const veiculoId = await cadastrarVeiculoDisponivel();
 
     const resposta = await request(contexto.aplicacao)
-      .post(`/veiculos/${veiculoId}/vendas`)
+      .post(`/veiculos/${veiculoId}/reservas`)
       .send({
         cpfComprador: '52998224725',
       });

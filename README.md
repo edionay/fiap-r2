@@ -10,7 +10,7 @@ Projeto desenvolvido para o **Tech Challenge (Fase 2)** da pós-graduação em *
 
 - Cadastro e edição de veículos (`marca`, `modelo`, `anoFabricacao`, `cor`, `precoAnunciado`).
 - Listagem de veículos por situação (`DISPONIVEL`, `RESERVADO`, `VENDIDO`), ordenados por preço crescente.
-- Registro de venda associando CPF do comprador e data da transação.
+- Reserva de veículo (passo inicial da venda) associando CPF do comprador, data da transação e geração de código de pagamento.
 - Recebimento de webhook de pagamento (`efetuado` ou `cancelado`) com atualização automática da situação do pagamento e do veículo.
 - Documentação OpenAPI 3 e interface Swagger UI geradas a partir dos controllers via TSOA.
 - Endpoints de verificação de saúde (`GET /health`) e prontidão (`GET /ready`) para uso em orquestradores.
@@ -77,12 +77,19 @@ flowchart TB
 | `POST` | `/veiculos` | Cadastra um novo veículo |
 | `PATCH` | `/veiculos/{veiculoId}` | Edita dados de um veículo existente |
 | `GET` | `/veiculos?situacao=DISPONIVEL` | Lista veículos filtrados por situação, ordenados pelo menor preço |
-| `POST` | `/veiculos/{veiculoId}/vendas` | Registra a venda de um veículo |
+| `POST` | `/veiculos/{veiculoId}/reservas` | Reserva um veículo e gera o código de pagamento (passo inicial da venda) |
 | `POST` | `/pagamentos/webhook` | Processa notificação de pagamento (`efetuado` ou `cancelado`) |
 | `GET` | `/health` | Verifica se o processo HTTP está ativo (*liveness*) |
 | `GET` | `/ready` | Verifica se a API e a conexão com o MongoDB estão operacionais (*readiness*) |
 | `GET` | `/docs` | Interface Swagger UI |
 | `GET` | `/openapi.json` | Especificação OpenAPI 3 em JSON |
+
+### Fluxo de venda
+
+A venda ocorre em duas etapas:
+
+1. **Reserva (`POST /veiculos/{veiculoId}/reservas`):** recebe o `cpfComprador` (e opcionalmente `vendidoEm`), altera a situação do veículo para `RESERVADO` e cria um pagamento `PENDENTE`, retornando o `codigoPagamento`.
+2. **Confirmação (`POST /pagamentos/webhook`):** recebe `codigoPagamento` e `status`. Com `efetuado`, o pagamento passa para `EFETUADO` e o veículo para `VENDIDO`; com `cancelado`, o pagamento passa para `CANCELADO` e o veículo retorna para `DISPONIVEL`.
 
 ---
 
