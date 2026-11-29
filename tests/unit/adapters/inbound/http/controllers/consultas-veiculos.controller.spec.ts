@@ -83,4 +83,17 @@ describe('ConsultasVeiculosController (Inbound HTTP Controller)', () => {
     );
     expect(resultado).toEqual([]);
   });
+
+  it('deve listar todos os veiculos quando situacao nao for informada', async () => {
+    const mockListarVeiculos = {
+      executar: vi.fn().mockResolvedValue([]),
+    } as unknown as ListarVeiculos;
+
+    const controller = new ConsultasVeiculosController(mockListarVeiculos);
+
+    const resultado = await controller.listar();
+
+    expect(mockListarVeiculos.executar).toHaveBeenCalledWith(undefined);
+    expect(resultado).toEqual([]);
+  });
 });

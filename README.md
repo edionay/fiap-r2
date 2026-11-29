@@ -76,7 +76,7 @@ flowchart TB
 | :--- | :--- | :--- |
 | `POST` | `/veiculos` | Cadastra um novo veículo |
 | `PATCH` | `/veiculos/{veiculoId}` | Edita dados de um veículo existente |
-| `GET` | `/veiculos?situacao=DISPONIVEL` | Lista veículos filtrados por situação, ordenados pelo menor preço |
+| `GET` | `/veiculos` | Lista veículos ordenados pelo menor preço (filtro opcional `?situacao=DISPONIVEL\|RESERVADO\|VENDIDO`) |
 | `POST` | `/veiculos/{veiculoId}/reservas` | Reserva um veículo e gera o código de pagamento (passo inicial da venda) |
 | `POST` | `/pagamentos/webhook` | Processa notificação de pagamento (`efetuado` ou `cancelado`) |
 | `GET` | `/health` | Verifica se o processo HTTP está ativo (*liveness*) |

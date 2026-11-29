@@ -48,11 +48,16 @@ export class ConsultasVeiculosController extends Controller {
     super();
   }
 
+  /**
+   * Lista veículos cadastrados ordenados pelo menor preço.
+   * Quando `situacao` não é informada, retorna veículos de todas as situações.
+   * @summary Listar veículos
+   */
   @Get()
   @SuccessResponse(200, 'Veiculos listados com sucesso')
   @Response<RespostaDeErro>(400, 'Requisicao invalida')
   public async listar(
-    @Query() situacao: SituacaoVeiculo,
+    @Query() situacao?: SituacaoVeiculo,
   ): Promise<RespostaVeiculoListado[]> {
     const veiculos = await this.listarVeiculos.executar(situacao);
 

@@ -128,4 +128,21 @@ describe('RepositorioVeiculosMongo (Outbound Adapter)', () => {
     expect(lista).toHaveLength(1);
     expect(lista[0]?.marca).toBe('Toyota');
   });
+
+  it('deve listar todos os veiculos quando situacao nao for informada', async () => {
+    const mockModel = {
+      find: vi.fn().mockReturnValue({
+        sort: vi.fn().mockReturnValue({
+          exec: vi.fn().mockResolvedValue([docMongo]),
+        }),
+      }),
+    };
+
+    const repo = new RepositorioVeiculosMongo(mockModel as any);
+    const lista = await repo.listarPorSituacao();
+
+    expect(mockModel.find).toHaveBeenCalledWith({});
+    expect(lista).toHaveLength(1);
+    expect(lista[0]?.marca).toBe('Toyota');
+  });
 });
