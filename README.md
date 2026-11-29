@@ -167,3 +167,15 @@ kubectl apply -f k8s/
 ```bash
 kubectl get pods -w
 ```
+
+4. Verifique o serviço exposto (LoadBalancer na porta `3000`) e acesse a API em `http://localhost:3000/docs`:
+
+```bash
+kubectl get services
+```
+
+5. Para remover os recursos do cluster:
+
+```bash
+kubectl delete -f k8s/
+```
