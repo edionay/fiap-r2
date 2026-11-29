@@ -48,11 +48,6 @@ export class ConsultasVeiculosController extends Controller {
     super();
   }
 
-  /**
-   * Lista veículos cadastrados ordenados pelo menor preço.
-   * Quando `situacao` não é informada, retorna veículos de todas as situações.
-   * @summary Listar veículos
-   */
   @Get()
   @SuccessResponse(200, 'Veiculos listados com sucesso')
   @Response<RespostaDeErro>(400, 'Requisicao invalida')
