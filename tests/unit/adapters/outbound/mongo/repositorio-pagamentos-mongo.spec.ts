@@ -153,4 +153,51 @@ describe('RepositorioPagamentosMongo (Outbound Adapter)', () => {
       { new: true },
     );
   });
+
+  it('deve listar pagamentos sem filtros ordenados por criacao decrescente', async () => {
+    const mockPagamentoModel = {
+      find: vi.fn().mockReturnValue({
+        sort: vi.fn().mockReturnValue({
+          exec: vi.fn().mockResolvedValue([docPagamento]),
+        }),
+      }),
+    };
+
+    const repo = new RepositorioPagamentosMongo(
+      mockPagamentoModel as any,
+      {} as any,
+    );
+
+    const lista = await repo.listar({});
+
+    expect(mockPagamentoModel.find).toHaveBeenCalledWith({});
+    expect(lista).toHaveLength(1);
+    expect(lista[0]?.codigoPagamento.valor).toBe(codStr);
+  });
+
+  it('deve listar pagamentos filtrando por veiculoId e situacao', async () => {
+    const mockPagamentoModel = {
+      find: vi.fn().mockReturnValue({
+        sort: vi.fn().mockReturnValue({
+          exec: vi.fn().mockResolvedValue([docPagamento]),
+        }),
+      }),
+    };
+
+    const repo = new RepositorioPagamentosMongo(
+      mockPagamentoModel as any,
+      {} as any,
+    );
+
+    const lista = await repo.listar({
+      veiculoId: IdentificadorVeiculo.criar(uuidVeiculo),
+      situacao: SituacaoPagamento.PENDENTE,
+    });
+
+    expect(mockPagamentoModel.find).toHaveBeenCalledWith({
+      veiculoId: uuidVeiculo,
+      situacao: SituacaoPagamento.PENDENTE,
+    });
+    expect(lista).toHaveLength(1);
+  });
 });

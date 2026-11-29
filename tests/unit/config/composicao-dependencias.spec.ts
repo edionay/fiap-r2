@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ListarPagamentos } from '../../../src/application/pagamentos/listar-pagamentos';
 import { ProcessarWebhookPagamento } from '../../../src/application/pagamentos/processar-webhook-pagamento';
 import { ObterEstadoDeProntidao } from '../../../src/application/saude/obter-estado-de-prontidao';
 import { CadastrarVeiculo } from '../../../src/application/veiculos/cadastrar-veiculo';
@@ -19,6 +20,7 @@ describe('composicao-dependencias (Composition Root)', () => {
     expect(dependencias.processarWebhookPagamento).toBeInstanceOf(
       ProcessarWebhookPagamento,
     );
+    expect(dependencias.listarPagamentos).toBeInstanceOf(ListarPagamentos);
     expect(dependencias.obterEstadoDeProntidao).toBeInstanceOf(
       ObterEstadoDeProntidao,
     );
