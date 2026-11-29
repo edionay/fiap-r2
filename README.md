@@ -111,15 +111,37 @@ Para parar e remover os containers (liberando a porta `3000` antes de subir no K
 docker compose down
 ```
 
-### 2. Localmente em desenvolvimento
+### 2. Localmente (sem container da API)
 
-Pré-requisitos: Node.js 22+ e uma instância do MongoDB em execução.
+Pré-requisitos: Node.js 22+ e uma instância do MongoDB em execução na porta `27017`.
+
+1. Se não tiver o MongoDB instalado localmente, você pode subir apenas o banco via Docker Compose:
+
+```bash
+docker compose up mongodb -d
+```
+
+2. Configure as variáveis de ambiente e instale as dependências:
 
 ```bash
 cp .env.example .env
 npm install
+```
+
+3. Inicie a aplicação em modo de desenvolvimento (*watch*):
+
+```bash
 npm run dev
 ```
+
+Ou gere o build e execute em modo de produção local:
+
+```bash
+npm run build
+npm start
+```
+
+A API estará disponível em `http://localhost:3000` e o Swagger em `http://localhost:3000/docs`.
 
 Variáveis disponíveis no `.env`:
 
@@ -133,10 +155,10 @@ Variáveis disponíveis no `.env`:
 Os testes estão divididos entre unitários (isolados com mocks) e integração (subindo a aplicação Express real via Supertest contra uma instância do `mongodb-memory-server`):
 
 ```bash
-# Apenas testes unitários (109 testes)
+# Apenas testes unitários
 npm run test:unit
 
-# Apenas testes de integração (25 testes)
+# Apenas testes de integração
 npm run test:integration
 
 # Toda a suíte
