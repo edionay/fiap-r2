@@ -146,7 +146,7 @@ describe('Integracao: Tratamento de Erros HTTP e Regras de Negocio', () => {
     expect(resposta.body.codigo).toBe('ROTA_NAO_ENCONTRADA');
   });
 
-  it('deve retornar 409 ao tentar vender um veiculo que ja foi vendido', async () => {
+  it('deve retornar 409 ao tentar vender um veiculo que ja esta reservado', async () => {
     const cadastro = await request(contexto.aplicacao)
       .post('/veiculos')
       .send({
@@ -174,6 +174,6 @@ describe('Integracao: Tratamento de Erros HTTP e Regras de Negocio', () => {
       });
 
     expect(segundaVenda.status).toBe(409);
-    expect(segundaVenda.body.codigo).toBe('VEICULO_JA_VENDIDO');
+    expect(segundaVenda.body.codigo).toBe('VEICULO_INDISPONIVEL_PARA_RESERVA');
   });
 });

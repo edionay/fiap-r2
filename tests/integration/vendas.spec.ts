@@ -36,7 +36,7 @@ describe('Integracao: Dominio de Vendas', () => {
     return cadastro.body.id as string;
   }
 
-  it('deve registrar uma venda informando cpf e data e marcar o veiculo como VENDIDO', async () => {
+  it('deve registrar uma venda, reservar o veiculo e gerar codigo de pagamento pendente', async () => {
     const veiculoId = await cadastrarVeiculoDisponivel();
     const dataVenda = '2026-02-10T14:30:00.000Z';
 
@@ -51,14 +51,16 @@ describe('Integracao: Dominio de Vendas', () => {
     expect(resposta.body).toMatchObject({
       veiculoId,
       cpfComprador: '52998224725',
-      situacaoVeiculo: 'VENDIDO',
+      situacaoVeiculo: 'RESERVADO',
       vendidoEm: dataVenda,
     });
     expect(typeof resposta.body.id).toBe('string');
     expect(resposta.body.id).toHaveLength(36);
+    expect(typeof resposta.body.codigoPagamento).toBe('string');
+    expect(resposta.body.codigoPagamento.length).toBeGreaterThanOrEqual(4);
   });
 
-  it('deve refletir a situacao VENDIDO nas consultas apos o registro da venda', async () => {
+  it('deve refletir a situacao RESERVADO nas consultas apos o registro da venda', async () => {
     const veiculoId = await cadastrarVeiculoDisponivel();
 
     await request(contexto.aplicacao)
@@ -75,14 +77,14 @@ describe('Integracao: Dominio de Vendas', () => {
     expect(disponiveis.status).toBe(200);
     expect(disponiveis.body).toEqual([]);
 
-    const vendidos = await request(contexto.aplicacao)
+    const reservados = await request(contexto.aplicacao)
       .get('/veiculos')
-      .query({ situacao: 'VENDIDO' });
+      .query({ situacao: 'RESERVADO' });
 
-    expect(vendidos.status).toBe(200);
-    expect(vendidos.body).toHaveLength(1);
-    expect(vendidos.body[0].id).toBe(veiculoId);
-    expect(vendidos.body[0].situacao).toBe('VENDIDO');
+    expect(reservados.status).toBe(200);
+    expect(reservados.body).toHaveLength(1);
+    expect(reservados.body[0].id).toBe(veiculoId);
+    expect(reservados.body[0].situacao).toBe('RESERVADO');
   });
 
   it('deve preencher a data da venda automaticamente quando vendidoEm nao for informado', async () => {
@@ -96,7 +98,8 @@ describe('Integracao: Dominio de Vendas', () => {
 
     expect(resposta.status).toBe(201);
     expect(resposta.body.veiculoId).toBe(veiculoId);
-    expect(resposta.body.situacaoVeiculo).toBe('VENDIDO');
+    expect(resposta.body.situacaoVeiculo).toBe('RESERVADO');
+    expect(typeof resposta.body.codigoPagamento).toBe('string');
     expect(typeof resposta.body.vendidoEm).toBe('string');
     expect(Number.isNaN(Date.parse(resposta.body.vendidoEm as string))).toBe(
       false,

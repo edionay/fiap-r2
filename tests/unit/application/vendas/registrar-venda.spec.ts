@@ -2,12 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { ErroAplicacao } from '../../../../src/application/erro-aplicacao';
 import type { GeradorIdentificadores } from '../../../../src/application/ports/gerador-identificadores';
 import type { Relogio } from '../../../../src/application/ports/relogio';
+import type { RepositorioPagamentos } from '../../../../src/application/ports/repositorio-pagamentos';
 import type { RepositorioVeiculos } from '../../../../src/application/ports/repositorio-veiculos';
 import type { RepositorioVendas } from '../../../../src/application/ports/repositorio-vendas';
 import { RegistrarVenda } from '../../../../src/application/vendas/registrar-venda';
 import { AnoFabricacao } from '../../../../src/domain/ano-fabricacao';
 import { IdentificadorVeiculo } from '../../../../src/domain/identificador-veiculo';
 import { Preco } from '../../../../src/domain/preco';
+import { SituacaoPagamento } from '../../../../src/domain/situacao-pagamento';
 import { SituacaoVeiculo } from '../../../../src/domain/situacao-veiculo';
 import { Veiculo } from '../../../../src/domain/veiculo';
 
@@ -16,6 +18,8 @@ describe('RegistrarVenda (Use Case)', () => {
   const dataVenda = new Date('2026-02-05T14:30:00.000Z');
   const uuidVeiculo = 'c45b736b-d890-4c8d-9da3-02ef5fa5a109';
   const uuidVenda = 'e0172bf1-9121-4fa3-911e-ec950b659cbe';
+  const codigoPagamentoGerado = 'f9172bf1-9121-4fa3-911e-ec950b659999';
+  const uuidPagamento = 'a8172bf1-9121-4fa3-911e-ec950b659111';
   const idVeiculo = IdentificadorVeiculo.criar(uuidVeiculo);
   const cpfValido = '52998224725';
 
@@ -48,8 +52,18 @@ describe('RegistrarVenda (Use Case)', () => {
       registrar: vi.fn().mockResolvedValue(undefined),
     };
 
+    const repositorioPagamentos: RepositorioPagamentos = {
+      salvar: vi.fn().mockResolvedValue(undefined),
+      buscarPorCodigo: vi.fn(),
+      atualizarComVeiculo: vi.fn(),
+    };
+
     const geradorIdentificadores: GeradorIdentificadores = {
-      gerar: vi.fn().mockReturnValue(uuidVenda),
+      gerar: vi
+        .fn()
+        .mockReturnValueOnce(uuidVenda)
+        .mockReturnValueOnce(codigoPagamentoGerado)
+        .mockReturnValueOnce(uuidPagamento),
     };
 
     const relogio: Relogio = {
@@ -59,6 +73,7 @@ describe('RegistrarVenda (Use Case)', () => {
     const useCase = new RegistrarVenda(
       repositorioVeiculos,
       repositorioVendas,
+      repositorioPagamentos,
       geradorIdentificadores,
       relogio,
     );
@@ -67,13 +82,19 @@ describe('RegistrarVenda (Use Case)', () => {
       useCase,
       repositorioVeiculos,
       repositorioVendas,
+      repositorioPagamentos,
       geradorIdentificadores,
       relogio,
     };
   }
 
-  it('deve registrar venda com data informada e atualizar veiculo para VENDIDO', async () => {
-    const { useCase, repositorioVeiculos, repositorioVendas } = criarCenario();
+  it('deve registrar venda, reservar o veiculo e criar pagamento pendente', async () => {
+    const {
+      useCase,
+      repositorioVeiculos,
+      repositorioVendas,
+      repositorioPagamentos,
+    } = criarCenario();
 
     const resultado = await useCase.executar({
       veiculoId: uuidVeiculo,
@@ -85,18 +106,27 @@ describe('RegistrarVenda (Use Case)', () => {
       idVeiculo,
     );
     expect(repositorioVendas.registrar).toHaveBeenCalledOnce();
+    expect(repositorioPagamentos.salvar).toHaveBeenCalledOnce();
+
+    const pagamentoSalvo = vi.mocked(repositorioPagamentos.salvar).mock
+      .calls[0]?.[0];
+    expect(pagamentoSalvo?.situacao).toBe(SituacaoPagamento.PENDENTE);
+    expect(pagamentoSalvo?.codigoPagamento.valor).toBe(codigoPagamentoGerado);
+    expect(pagamentoSalvo?.valor.centavos).toBe(9500000);
 
     expect(resultado).toEqual({
       identificador: uuidVenda,
       veiculoId: uuidVeiculo,
       cpfComprador: cpfValido,
-      situacaoVeiculo: SituacaoVeiculo.VENDIDO,
+      codigoPagamento: codigoPagamentoGerado,
+      situacaoVeiculo: SituacaoVeiculo.RESERVADO,
       vendidoEm: dataVenda,
     });
   });
 
   it('deve usar a data atual do relogio se vendidoEm nao for informado', async () => {
-    const { useCase, relogio, repositorioVendas } = criarCenario();
+    const { useCase, relogio, repositorioVendas, repositorioPagamentos } =
+      criarCenario();
 
     const resultado = await useCase.executar({
       veiculoId: uuidVeiculo,
@@ -105,11 +135,13 @@ describe('RegistrarVenda (Use Case)', () => {
 
     expect(relogio.agora).toHaveBeenCalledOnce();
     expect(repositorioVendas.registrar).toHaveBeenCalledOnce();
+    expect(repositorioPagamentos.salvar).toHaveBeenCalledOnce();
     expect(resultado.vendidoEm).toEqual(agora);
   });
 
   it('deve lancar ErroAplicacao se o veiculo nao for encontrado', async () => {
-    const { useCase, repositorioVendas } = criarCenario(null);
+    const { useCase, repositorioVendas, repositorioPagamentos } =
+      criarCenario(null);
 
     await expect(
       useCase.executar({
@@ -119,24 +151,30 @@ describe('RegistrarVenda (Use Case)', () => {
     ).rejects.toThrowError(ErroAplicacao);
 
     expect(repositorioVendas.registrar).not.toHaveBeenCalled();
+    expect(repositorioPagamentos.salvar).not.toHaveBeenCalled();
   });
 
-  it('deve impedir a venda se o veiculo ja estiver vendido', async () => {
+  it('deve impedir a venda se o veiculo nao estiver disponivel', async () => {
     const veiculoVendido = criarVeiculoExistente(SituacaoVeiculo.VENDIDO);
-    const { useCase, repositorioVendas } = criarCenario(veiculoVendido);
+    const { useCase, repositorioVendas, repositorioPagamentos } =
+      criarCenario(veiculoVendido);
 
     await expect(
       useCase.executar({
         veiculoId: uuidVeiculo,
         cpfComprador: cpfValido,
       }),
-    ).rejects.toThrowError('O veiculo informado ja foi vendido.');
+    ).rejects.toThrowError(
+      'Apenas veiculos disponiveis podem ser reservados para venda.',
+    );
 
     expect(repositorioVendas.registrar).not.toHaveBeenCalled();
+    expect(repositorioPagamentos.salvar).not.toHaveBeenCalled();
   });
 
   it('deve falhar se o CPF do comprador for invalido', async () => {
-    const { useCase, repositorioVendas } = criarCenario();
+    const { useCase, repositorioVendas, repositorioPagamentos } =
+      criarCenario();
 
     await expect(
       useCase.executar({
@@ -148,5 +186,6 @@ describe('RegistrarVenda (Use Case)', () => {
     );
 
     expect(repositorioVendas.registrar).not.toHaveBeenCalled();
+    expect(repositorioPagamentos.salvar).not.toHaveBeenCalled();
   });
 });

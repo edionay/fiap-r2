@@ -31,6 +31,7 @@ export function criarDependenciasProducao(): Required<DependenciasAplicacao> {
   const registrarVenda = new RegistrarVenda(
     repositorioVeiculos,
     repositorioVendas,
+    repositorioPagamentos,
     geradorIdentificadores,
     relogio,
   );

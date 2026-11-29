@@ -7,6 +7,7 @@ describe('VendasController (Inbound HTTP Controller)', () => {
   const dataVenda = new Date('2026-02-05T15:00:00.000Z');
   const uuidVeiculo = 'c45b736b-d890-4c8d-9da3-02ef5fa5a109';
   const cpfComprador = '52998224725';
+  const codigoPagamento = 'f9172bf1-9121-4fa3-911e-ec950b659999';
 
   it('deve registrar venda, definir status 201 e retornar os dados formatados', async () => {
     const mockRegistrarVenda = {
@@ -14,7 +15,8 @@ describe('VendasController (Inbound HTTP Controller)', () => {
         identificador: 'venda-uuid-001',
         veiculoId: uuidVeiculo,
         cpfComprador,
-        situacaoVeiculo: SituacaoVeiculo.VENDIDO,
+        codigoPagamento,
+        situacaoVeiculo: SituacaoVeiculo.RESERVADO,
         vendidoEm: dataVenda,
       }),
     } as unknown as RegistrarVenda;
@@ -37,7 +39,8 @@ describe('VendasController (Inbound HTTP Controller)', () => {
       id: 'venda-uuid-001',
       veiculoId: uuidVeiculo,
       cpfComprador,
-      situacaoVeiculo: SituacaoVeiculo.VENDIDO,
+      codigoPagamento,
+      situacaoVeiculo: SituacaoVeiculo.RESERVADO,
       vendidoEm: dataVenda,
     });
   });

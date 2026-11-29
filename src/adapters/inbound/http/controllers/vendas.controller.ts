@@ -24,6 +24,7 @@ export interface RespostaVendaRegistrada {
   id: string;
   veiculoId: string;
   cpfComprador: string;
+  codigoPagamento: string;
   situacaoVeiculo: SituacaoVeiculo;
   vendidoEm: Date;
 }
@@ -35,6 +36,7 @@ function criarResposta(
     id: resultado.identificador,
     veiculoId: resultado.veiculoId,
     cpfComprador: resultado.cpfComprador,
+    codigoPagamento: resultado.codigoPagamento,
     situacaoVeiculo: resultado.situacaoVeiculo,
     vendidoEm: resultado.vendidoEm,
   };
