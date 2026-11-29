@@ -93,7 +93,7 @@ flowchart TB
 Sobe a API e o banco MongoDB juntos na mesma rede:
 
 ```bash
-docker compose up --build
+docker compose up
 ```
 
 A API estará acessível em `http://localhost:3000` e o Swagger em `http://localhost:3000/docs`.
