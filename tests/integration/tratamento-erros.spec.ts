@@ -146,7 +146,7 @@ describe('Integracao: Tratamento de Erros HTTP e Regras de Negocio', () => {
     expect(resposta.body.codigo).toBe('ROTA_NAO_ENCONTRADA');
   });
 
-  it('deve retornar 409 ao tentar vender um veiculo que ja foi vendido', async () => {
+  it('deve retornar 409 ao tentar vender um veiculo que ja esta reservado', async () => {
     const cadastro = await request(contexto.aplicacao)
       .post('/veiculos')
       .send({
@@ -174,6 +174,55 @@ describe('Integracao: Tratamento de Erros HTTP e Regras de Negocio', () => {
       });
 
     expect(segundaVenda.status).toBe(409);
-    expect(segundaVenda.body.codigo).toBe('VEICULO_JA_VENDIDO');
+    expect(segundaVenda.body.codigo).toBe('VEICULO_INDISPONIVEL_PARA_RESERVA');
+  });
+
+  it('deve retornar 409 ao tentar vender ou editar um veiculo que ja foi vendido', async () => {
+    const cadastro = await request(contexto.aplicacao)
+      .post('/veiculos')
+      .send({
+        marca: 'Chevrolet',
+        modelo: 'Onix',
+        anoFabricacao: 2024,
+        cor: 'Branco',
+        precoAnunciado: '85000.00',
+      });
+
+    const veiculoId = cadastro.body.id as string;
+
+    const venda = await request(contexto.aplicacao)
+      .post(`/veiculos/${veiculoId}/vendas`)
+      .send({
+        cpfComprador: '52998224725',
+      });
+
+    expect(venda.status).toBe(201);
+
+    const confirmacao = await request(contexto.aplicacao)
+      .post('/pagamentos/webhook')
+      .send({
+        codigoPagamento: venda.body.codigoPagamento as string,
+        status: 'efetuado',
+      });
+
+    expect(confirmacao.status).toBe(200);
+
+    const novaVenda = await request(contexto.aplicacao)
+      .post(`/veiculos/${veiculoId}/vendas`)
+      .send({
+        cpfComprador: '52998224725',
+      });
+
+    expect(novaVenda.status).toBe(409);
+    expect(novaVenda.body.codigo).toBe('VEICULO_INDISPONIVEL_PARA_RESERVA');
+
+    const edicao = await request(contexto.aplicacao)
+      .patch(`/veiculos/${veiculoId}`)
+      .send({
+        cor: 'Preto',
+      });
+
+    expect(edicao.status).toBe(409);
+    expect(edicao.body.codigo).toBe('VEICULO_JA_VENDIDO');
   });
 });
