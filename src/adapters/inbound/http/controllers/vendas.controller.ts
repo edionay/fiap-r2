@@ -49,11 +49,17 @@ export class VendasController extends Controller {
     super();
   }
 
-  @Post('{veiculoId}/vendas')
-  @SuccessResponse(201, 'Venda registrada com sucesso')
+  /**
+   * Reserva um veículo disponível para compra (passo inicial do fluxo de venda).
+   * Gera um pagamento pendente e retorna o `codigoPagamento`, que deve ser confirmado
+   * no webhook (`POST /pagamentos/webhook`) para concluir a venda.
+   * @summary Reservar veículo (iniciar venda)
+   */
+  @Post('{veiculoId}/reservas')
+  @SuccessResponse(201, 'Reserva registrada com sucesso')
   @Response<RespostaDeErro>(400, 'Requisicao invalida')
   @Response<RespostaDeErro>(404, 'Veiculo nao encontrado')
-  @Response<RespostaDeErro>(409, 'Veiculo ja vendido')
+  @Response<RespostaDeErro>(409, 'Veiculo ja reservado ou vendido')
   @Response<RespostaDeErro>(422, 'Regra de negocio nao atendida')
   public async registrar(
     @Path() veiculoId: string,

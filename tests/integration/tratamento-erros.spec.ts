@@ -96,7 +96,7 @@ describe('Integracao: Tratamento de Erros HTTP e Regras de Negocio', () => {
     const veiculoId = cadastro.body.id as string;
 
     const resposta = await request(contexto.aplicacao)
-      .post(`/veiculos/${veiculoId}/vendas`)
+      .post(`/veiculos/${veiculoId}/reservas`)
       .send({
         cpfComprador: '11111111111',
       });
@@ -118,7 +118,7 @@ describe('Integracao: Tratamento de Erros HTTP e Regras de Negocio', () => {
     expect(respostaEdicao.body.codigo).toBe('VEICULO_NAO_ENCONTRADO');
 
     const respostaVenda = await request(contexto.aplicacao)
-      .post(`/veiculos/${uuidInexistente}/vendas`)
+      .post(`/veiculos/${uuidInexistente}/reservas`)
       .send({
         cpfComprador: '52998224725',
       });
@@ -160,7 +160,7 @@ describe('Integracao: Tratamento de Erros HTTP e Regras de Negocio', () => {
     const veiculoId = cadastro.body.id as string;
 
     const primeiraVenda = await request(contexto.aplicacao)
-      .post(`/veiculos/${veiculoId}/vendas`)
+      .post(`/veiculos/${veiculoId}/reservas`)
       .send({
         cpfComprador: '52998224725',
       });
@@ -168,7 +168,7 @@ describe('Integracao: Tratamento de Erros HTTP e Regras de Negocio', () => {
     expect(primeiraVenda.status).toBe(201);
 
     const segundaVenda = await request(contexto.aplicacao)
-      .post(`/veiculos/${veiculoId}/vendas`)
+      .post(`/veiculos/${veiculoId}/reservas`)
       .send({
         cpfComprador: '52998224725',
       });
@@ -191,7 +191,7 @@ describe('Integracao: Tratamento de Erros HTTP e Regras de Negocio', () => {
     const veiculoId = cadastro.body.id as string;
 
     const venda = await request(contexto.aplicacao)
-      .post(`/veiculos/${veiculoId}/vendas`)
+      .post(`/veiculos/${veiculoId}/reservas`)
       .send({
         cpfComprador: '52998224725',
       });
@@ -208,7 +208,7 @@ describe('Integracao: Tratamento de Erros HTTP e Regras de Negocio', () => {
     expect(confirmacao.status).toBe(200);
 
     const novaVenda = await request(contexto.aplicacao)
-      .post(`/veiculos/${veiculoId}/vendas`)
+      .post(`/veiculos/${veiculoId}/reservas`)
       .send({
         cpfComprador: '52998224725',
       });
